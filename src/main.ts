@@ -9,6 +9,11 @@ import { runScript } from './scripting';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+// API base: web dev uses the vite proxy; the Tauri desktop build talks to the local server directly.
+const API_BASE: string = (window.location as any).protocol === 'tauri:' || window.location.hostname === 'tauri.localhost'
+  ? 'http://127.0.0.1:8787'
+  : '';
+
 const WATCHLIST = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT', 'DOGEUSDT', 'ADAUSDT'];
 const INTERVAL_SEC: Record<string, number> = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800 };
 const KIND_OF: Record<string, 'candles' | 'bars' | 'line' | 'area' | 'kagi'> = {
@@ -370,7 +375,7 @@ async function loadPanel(p: Panel) {
     }));
     tag = 'binance';
   } else {
-    const res = await fetch(`/api/yahoo?symbol=${encodeURIComponent(p.symbol)}&interval=${p.interval}`);
+    const res = await fetch(`${API_BASE}/api/yahoo?symbol=${encodeURIComponent(p.symbol)}&interval=${p.interval}`);
     const j = await res.json();
     if (!res.ok || j.error) { statusEl.textContent = `error: ${j.error || res.status} (${p.symbol})`; return; }
     bars = j.bars.map((b: any) => ({
@@ -610,7 +615,7 @@ async function refreshNews() {
   if (!p) { body.innerHTML = '<p class="al-muted">No chart.</p>'; return; }
   body.innerHTML = '<p class="al-muted">Loading…</p>';
   try {
-    const items = await fetch(`/api/news?symbol=${encodeURIComponent(p.symbol)}`).then(r => r.json());
+    const items = await fetch(`${API_BASE}/api/news?symbol=${encodeURIComponent(p.symbol)}`).then(r => r.json());
     if (!Array.isArray(items) || !items.length) { body.innerHTML = '<p class="al-muted">No news found.</p>'; return; }
     body.innerHTML = items.map((n: any) => {
       let ago = '';
@@ -654,7 +659,7 @@ async function refreshCalendar() {
   const body = document.getElementById('cal-body')!;
   body.innerHTML = '<p class="al-muted">Loading…</p>';
   try {
-    const events = await fetch('/api/calendar').then(r => r.json());
+    const events = await fetch(`${API_BASE}/api/calendar`).then(r => r.json());
     if (!Array.isArray(events) || !events.length) { body.innerHTML = '<p class="al-muted">Calendar unavailable (server not running).</p>'; return; }
     const IMP: Record<string, string> = { High: 'imp-high', Medium: 'imp-med', Low: 'imp-low', Holiday: 'imp-low' };
     let lastDay = '';
@@ -721,7 +726,7 @@ async function runScan() {
   out.innerHTML = '';
   const t0 = Date.now();
   try {
-    const r = await fetch('/api/scan', {
+    const r = await fetch(`${API_BASE}/api/scan`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ script: scanSrc.value, interval: (document.getElementById('scan-interval') as HTMLSelectElement).value, limit: Number((document.getElementById('scan-limit') as HTMLSelectElement).value) }),
     }).then(x => x.json());
@@ -749,7 +754,7 @@ async function refreshScreener() {
   const t = document.getElementById('screener-table')!;
   t.innerHTML = '<p class="al-muted">Loading…</p>';
   try {
-    scrRows = await fetch('/api/screener').then(r => r.json());
+    scrRows = await fetch(`${API_BASE}/api/screener`).then(r => r.json());
     if (!Array.isArray(scrRows) || !scrRows.length) { t.innerHTML = '<p class="al-muted">Screener unavailable — start the server (npm run server).</p>'; return; }
     renderScreenerTable();
   } catch {
@@ -811,7 +816,7 @@ document.getElementById('al-create')!.addEventListener('click', async () => {
   const dir = (document.getElementById('al-dir') as HTMLSelectElement).value;
   const level = Number((document.getElementById('al-level') as HTMLInputElement).value);
   const webhook = (document.getElementById('al-webhook') as HTMLInputElement).value.trim();
-  const r = await fetch('/api/alerts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ symbol, dir, level, webhook }) });
+  const r = await fetch(`${API_BASE}/api/alerts`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ symbol, dir, level, webhook }) });
   if (!r.ok) { errEl.textContent = (await r.json()).error || 'failed'; return; }
   (document.getElementById('al-webhook') as HTMLInputElement).value = '';
   refreshAlerts();
@@ -821,8 +826,8 @@ async function refreshAlerts() {
   const list = document.getElementById('alerts-list')!;
   try {
     const [alerts, prices] = await Promise.all([
-      fetch('/api/alerts').then(r => r.json()),
-      fetch('/api/prices').then(r => r.json()),
+      fetch(`${API_BASE}/api/alerts`).then(r => r.json()),
+      fetch(`${API_BASE}/api/prices`).then(r => r.json()),
     ]);
     if (!Array.isArray(alerts)) { list.innerHTML = '<p class="al-muted">Alert server not running (npm run server).</p>'; return; }
     list.innerHTML = alerts.map((a: any) => {
@@ -836,7 +841,7 @@ async function refreshAlerts() {
       </div>`;
     }).join('') || '<p class="al-muted">No alerts yet.</p>';
     list.querySelectorAll<HTMLButtonElement>('.al-del').forEach(btn =>
-      btn.addEventListener('click', async () => { await fetch(`/api/alerts/${btn.dataset.id}`, { method: 'DELETE' }); refreshAlerts(); }));
+      btn.addEventListener('click', async () => { await fetch(`${API_BASE}/api/alerts/${btn.dataset.id}`, { method: 'DELETE' }); refreshAlerts(); }));
   } catch {
     list.innerHTML = '<p class="al-muted">Alert server not reachable — start it with <code>npm run server</code>.</p>';
   }

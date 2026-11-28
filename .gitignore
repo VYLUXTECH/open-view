@@ -3,3 +3,5 @@ dist/
 vendor/
 server/alerts.json
 *.log
+src-tauri/target/
+src-tauri/gen/schemas/

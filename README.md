@@ -48,6 +48,18 @@ npm run dev        # http://localhost:5173
 
 Production: `npm run build`, serve `dist/`, proxy `/api` to `:8787`.
 
+## Desktop app (Tauri)
+
+```bash
+npm run build
+npx tauri build        # needs Rust 1.92+ + webkit2gtk-4.1-dev
+```
+
+Artifacts land in `src-tauri/target/release/bundle/` — `.deb` and `.AppImage` on Linux
+(3 MB / 79 MB). The desktop app talks to the local API server at `http://127.0.0.1:8787`,
+so start `npm run server` alongside it (alerts, screener, calendar, news, scan).
+Charting, indicators, scripting and backtesting work fully offline.
+
 ## Stack
 
 - **Frontend:** TypeScript + Vite + lightweight-charts v5 (charting core)
