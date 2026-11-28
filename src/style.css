@@ -97,6 +97,11 @@ body { background: #131722; color: #d1d4dc; font-family: -apple-system, 'Segoe U
 #scan-bar select { background: #131722; color: #d1d4dc; border: 1px solid #2a2e39; border-radius: 4px; padding: 5px; }
 #scan-run { background: #2962ff; color: #fff; border: none; border-radius: 4px; padding: 6px 12px; cursor: pointer; }
 #scan-results { overflow-y: auto; max-height: 320px; }
+#heatmap { position: relative; overflow: hidden; border-radius: 6px; }
+.hm-tile { position: absolute; border-radius: 3px; cursor: pointer; padding: 4px 5px; overflow: hidden; display: flex; flex-direction: column; line-height: 1.1; }
+.hm-tile:hover { outline: 2px solid #2962ff; z-index: 2; }
+.hm-tile b { font-size: 11px; color: #fff; }
+.hm-tile span { font-size: 10px; color: rgba(255,255,255,0.85); }
 #csv-btn, #cal-btn { background: #2a2e39; color: #d1d4dc; border: none; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
 #csv-btn:hover, #cal-btn:hover { background: #2962ff; color: #fff; }
 #news-btn { background: #2a2e39; color: #d1d4dc; border: none; border-radius: 4px; padding: 6px 10px; cursor: pointer; }

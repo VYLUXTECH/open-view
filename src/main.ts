@@ -521,6 +521,80 @@ document.getElementById('script-close')!.addEventListener('click', () => {
   (document.getElementById('script-modal') as HTMLElement).hidden = true;
 });
 
+// ---------- heatmap (squarified treemap) ----------
+function treemap(areas: { a: number; i: number }[], x: number, y: number, w: number, h: number, out: { x: number; y: number; w: number; h: number }[]) {
+  if (!areas.length) return;
+  if (areas.length === 1) { out[areas[0].i] = { x, y, w, h }; return; }
+  const length = Math.min(w, h);
+  const worst = (row: { a: number }[]) => {
+    const area = row.reduce((s, r) => s + r.a, 0);
+    const thick = area / length;
+    let worstR = 0;
+    for (const r of row) {
+      const other = r.a / thick;
+      worstR = Math.max(worstR, thick / other, other / thick);
+    }
+    return worstR;
+  };
+  const row = [areas[0]];
+  const rest = areas.slice(1);
+  while (rest.length) {
+    const cand = [...row, rest[0]];
+    if (worst(cand) <= worst(row)) row.push(rest.shift()!);
+    else break;
+  }
+  const rowArea = row.reduce((s, r) => s + r.a, 0);
+  const thick = rowArea / length;
+  if (w >= h) {
+    let cy = y;
+    for (const it of row) {
+      const ih = it.a / thick;
+      out[it.i] = { x, y: cy, w: thick, h: ih };
+      cy += ih;
+    }
+    treemap(rest, x + thick, y, w - thick, h, out);
+  } else {
+    let cx = x;
+    for (const it of row) {
+      const iw = it.a / thick;
+      out[it.i] = { x: cx, y, w: iw, h: thick };
+      cx += iw;
+    }
+    treemap(rest, x, y + thick, w, h - thick, out);
+  }
+}
+
+function renderHeatmap() {
+  const el = document.getElementById('heatmap')!;
+  if (!scrRows.length) { el.innerHTML = '<p class="al-muted">Load the Market tab first.</p>'; return; }
+  const W = el.clientWidth || 660, H = 420;
+  const items = scrRows.slice(0, 60);
+  const out: { x: number; y: number; w: number; h: number }[] = [];
+  const totalVol = items.reduce((s, r) => s + r.quoteVolume, 0) || 1;
+  const areas = items.map((r, i) => ({ a: (r.quoteVolume / totalVol) * W * H, i }));
+  treemap(areas, 0, 0, W, H, out);
+  el.innerHTML = '';
+  el.style.position = 'relative';
+  el.style.height = H + 'px';
+  items.forEach((r, i) => {
+    const t = out[i];
+    if (!t) return;
+    const c = r.changePct;
+    const alpha = 0.25 + 0.75 * Math.min(1, Math.abs(c) / 6);
+    const tile = document.createElement('div');
+    tile.className = 'hm-tile';
+    tile.style.cssText = `left:${t.x}px;top:${t.y}px;width:${t.w - 2}px;height:${t.h - 2}px;background:rgba(${c >= 0 ? '38,166,154' : '239,83,80'},${alpha});`;
+    tile.innerHTML = t.w > 58 && t.h > 34 ? `<b>${r.symbol.replace('USDT', '')}</b><span>${c >= 0 ? '+' : ''}${c.toFixed(1)}%</span>` : '';
+    tile.title = `${r.symbol} · ${c >= 0 ? '+' : ''}${c.toFixed(2)}% · vol $${(r.quoteVolume / 1e6).toFixed(0)}M`;
+    tile.addEventListener('click', () => {
+      const p = panels[activeIdx]; if (!p) return;
+      p.symbol = r.symbol; symbolInput.value = p.symbol;
+      scrModal.hidden = true; loadPanel(p);
+    });
+    el.appendChild(tile);
+  });
+}
+
 // ---------- news ----------
 const newsModal = document.getElementById('news-modal') as HTMLElement;
 document.getElementById('news-btn')!.addEventListener('click', () => {
@@ -622,13 +696,17 @@ for (const id of ['sc-search', 'sc-sort', 'sc-minvol', 'sc-gainers']) {
   document.getElementById(id)!.addEventListener('input', renderScreenerTable);
 }
 // tabs
-document.getElementById('sc-tab-market')!.addEventListener('click', () => setScanTab(false));
-document.getElementById('sc-tab-scan')!.addEventListener('click', () => setScanTab(true));
-function setScanTab(scan: boolean) {
-  (document.getElementById('sc-market-pane') as HTMLElement).hidden = scan;
-  (document.getElementById('sc-scan-pane') as HTMLElement).hidden = !scan;
-  document.getElementById('sc-tab-market')!.classList.toggle('on', !scan);
-  document.getElementById('sc-tab-scan')!.classList.toggle('on', scan);
+document.getElementById('sc-tab-market')!.addEventListener('click', () => setScrTab('market'));
+document.getElementById('sc-tab-scan')!.addEventListener('click', () => setScrTab('scan'));
+document.getElementById('sc-tab-heat')!.addEventListener('click', () => setScrTab('heat'));
+function setScrTab(tab: 'market' | 'scan' | 'heat') {
+  (document.getElementById('sc-market-pane') as HTMLElement).hidden = tab !== 'market';
+  (document.getElementById('sc-scan-pane') as HTMLElement).hidden = tab !== 'scan';
+  (document.getElementById('sc-heat-pane') as HTMLElement).hidden = tab !== 'heat';
+  document.getElementById('sc-tab-market')!.classList.toggle('on', tab === 'market');
+  document.getElementById('sc-tab-scan')!.classList.toggle('on', tab === 'scan');
+  document.getElementById('sc-tab-heat')!.classList.toggle('on', tab === 'heat');
+  if (tab === 'heat') renderHeatmap();
 }
 // scan
 const scanSrc = document.getElementById('scan-src') as HTMLTextAreaElement;

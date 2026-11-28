@@ -66,7 +66,7 @@ tier-gated TV feature, free.
 - [x] OTScript screener: run your script across the whole market (⚡ scan tab —
       strategy scripts get per-symbol backtest stats ranked best-to-worst;
       indicator scripts get last plot value; click row → chart)
-- [ ] Heatmaps, bond screener equivalent
+- [x] Heatmap — squarified treemap of top 60 pairs (size=volume, color=24h change), click to chart
 
 ## 7. Data & watchlists
 - [x] Watchlists, synced across devices (self-hosted account system) — watchlist sidebar (local, per session)
