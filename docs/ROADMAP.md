@@ -44,6 +44,7 @@ tier-gated TV feature, free.
       broker emulator (close fills, reversals, commission), trade log, equity curve
 - [x] Strategy tester: net %, win rate, profit factor, max drawdown, avg trade,
       equity sparkline, trades table; long/short/exit markers on chart
+- [x] Report export: trades.csv + self-contained HTML report (stats, equity curve, trade list)
 - [ ] Script publishing/sharing in-app (open community scripts, no invite-only paywall)
 
 ## 5. Alerts (Phase 3)
