@@ -1,4 +1,4 @@
-# OPEN-TRADEVIEW
+# OPEN-VIEW
 
 ![screenshot](docs/screenshot.png)
 
@@ -21,7 +21,7 @@ An open-source TradingView alternative. Free forever, self-hostable, no paywalls
 ## Mission
 
 TradingView locks its best features behind $12–60/mo tiers (indicator limits, alert limits,
-bar replay, volume profile, AI screener). OPEN-TRADEVIEW gives all of it away:
+bar replay, volume profile, AI screener). OPEN-VIEW gives all of it away:
 unlimited indicators, unlimited alerts, open scripting, your own data sources.
 
 ## Concepts borrowed (with credit)

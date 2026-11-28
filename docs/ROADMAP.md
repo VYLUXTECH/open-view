@@ -1,4 +1,4 @@
-# OPEN-TRADEVIEW — Feature Roadmap
+# OPEN-VIEW — Feature Roadmap
 
 Researched from tradingview.com/features + /pricing (Nov 2025). Goal: match or beat every
 tier-gated TV feature, free.

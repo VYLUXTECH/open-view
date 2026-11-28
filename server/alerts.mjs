@@ -1,4 +1,4 @@
-// OPEN-TRADEVIEW alert server
+// OPEN-VIEW alert server
 // Polls Binance spot prices, evaluates price-cross alerts, fires webhooks.
 // Run: npm run server  (port 8787)
 import fastify from 'fastify';
@@ -30,7 +30,7 @@ app.get('/api/prices', async () => {
 let calCache = null; // {ts, events}
 app.get('/api/calendar', async () => {
   if (calCache && Date.now() - calCache.ts < 3600000) return calCache.events;
-  const r = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json', { headers: { 'user-agent': 'Mozilla/5.0 (OPEN-TRADEVIEW)' } });
+  const r = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json', { headers: { 'user-agent': 'Mozilla/5.0 (OPEN-VIEW)' } });
   if (!r.ok) return [];
   const events = await r.json();
   events.sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -108,7 +108,7 @@ app.get('/api/yahoo', async (req, reply) => {
   if (!symbol || !m) return reply.code(400).send({ error: 'symbol and valid interval required' });
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${m.r}&interval=${m.i}&includePrePost=false`;
   try {
-    const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (OPEN-TRADEVIEW)' } });
+    const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (OPEN-VIEW)' } });
     if (!r.ok) return reply.code(502).send({ error: `yahoo ${r.status}` });
     const j = await r.json();
     const res = j?.chart?.result?.[0];
@@ -227,7 +227,7 @@ async function tick() {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({
-              text: `OPEN-TRADEVIEW: ${a.symbol} crossed ${a.dir} ${a.level} (now ${px})`,
+              text: `OPEN-VIEW: ${a.symbol} crossed ${a.dir} ${a.level} (now ${px})`,
               alert: a, symbol: a.symbol, price: px, time: new Date().toISOString(),
             }),
           });
