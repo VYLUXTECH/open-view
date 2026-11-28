@@ -19,7 +19,7 @@ tier-gated TV feature, free.
 - [x] Built-in set: MA family (SMA/EMA), BB, ATR, MACD, Stoch, RSI, OBV, VWAP,
       Supertrend, Donchian — with add/remove indicator menu, own panes per pane-indicator
 - [x] Unlimited indicators per chart (TV: 2–25 by tier)
-- [ ] Ichimoku, Pivot Points
+- [x] Ichimoku Cloud (tenkan/kijun/senkou A+B into the future/chikou) + Pivot Points (classic, previous day/month via price lines)
 - [ ] Indicator params UI (period/multiplier editing)
 - [x] Indicators on indicators (partial: any overlay/pane combo can be stacked; study-on-study chaining later)
 - [ ] Indicator templates (save/load sets)

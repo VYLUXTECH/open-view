@@ -330,3 +330,60 @@ export function donchian(bars: Bar[], period = 20): DonchianResult {
   }
   return { upper, mid, lower };
 }
+
+// ---------- Ichimoku Cloud ----------
+// tenkan/kijun/chikou on their bar time; senkou A/B shifted forward by `fwdSec`.
+export interface IchimokuResult { tenkan: Point[]; kijun: Point[]; senkouA: Point[]; senkouB: Point[]; chikou: Point[] }
+function midHL(bars: Bar[], n: number, i: number): number {
+  let hi = -Infinity, lo = Infinity;
+  for (let j = i - n + 1; j <= i; j++) { hi = Math.max(hi, bars[j].high); lo = Math.min(lo, bars[j].low); }
+  return (hi + lo) / 2;
+}
+export function ichimoku(bars: Bar[], intervalSec: number, t = 9, k = 26, s = 52): IchimokuResult {
+  const N = bars.length;
+  const tenkan: Point[] = [], kijun: Point[] = [], senkouA: Point[] = [], senkouB: Point[] = [], chikou: Point[] = [];
+  const fwd = k * intervalSec;
+  for (let i = 0; i < N; i++) {
+    const time = bars[i].time;
+    if (i >= t - 1) tenkan.push({ time, value: midHL(bars, t, i) });
+    if (i >= k - 1) kijun.push({ time, value: midHL(bars, k, i) });
+    if (i >= s - 1) {
+      const b = midHL(bars, s, i);
+      if (i >= k - 1) senkouA.push({ time: time + fwd, value: (midHL(bars, t, i) + midHL(bars, k, i)) / 2 });
+      senkouB.push({ time: time + fwd, value: b });
+    }
+    chikou.push({ time: time - fwd, value: bars[i].close });
+  }
+  return { tenkan, kijun, senkouA, senkouB, chikou };
+}
+
+// ---------- Pivot Points (classic) ----------
+// Levels from the last COMPLETED period: previous UTC day for intraday, previous month for 1d/1w.
+export interface PivotLevel { label: string; value: number; color: string }
+export function pivotPoints(bars: Bar[], interval: string): PivotLevel[] {
+  if (bars.length < 2) return [];
+  const monthly = interval === '1d' || interval === '1w';
+  const periodOf = (t: number) => monthly ? Math.floor(t / 2592000) : Math.floor(t / 86400);
+  const lastPeriod = periodOf(bars[bars.length - 1].time);
+  let hi = -Infinity, lo = Infinity, close = 0, found = false;
+  for (let i = bars.length - 1; i >= 0; i--) {
+    const p = periodOf(bars[i].time);
+    if (p === lastPeriod) continue;          // skip current (incomplete) period
+    if (p < lastPeriod - 1) break;           // older than previous period
+    hi = Math.max(hi, bars[i].high); lo = Math.min(lo, bars[i].low); close = bars[i].close;
+    found = true;
+  }
+  if (!found) return [];
+  const pp = (hi + lo + close) / 3;
+  const rng = hi - lo;
+  const c = '#787b86', r = '#ef5350', s = '#26a69a';
+  return [
+    { label: 'R3', value: hi + 2 * (pp - lo), color: r },
+    { label: 'R2', value: pp + rng, color: r },
+    { label: 'R1', value: 2 * pp - lo, color: r },
+    { label: 'PP', value: pp, color: c },
+    { label: 'S1', value: 2 * pp - hi, color: s },
+    { label: 'S2', value: pp - rng, color: s },
+    { label: 'S3', value: lo - 2 * (hi - pp), color: s },
+  ];
+}

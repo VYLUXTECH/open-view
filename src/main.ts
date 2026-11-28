@@ -3,7 +3,7 @@ import {
   type IChartApi, type ISeriesApi, type HistogramData, type UTCTimestamp,
   type LogicalRange, type MouseEventParams, type Time,
 } from 'lightweight-charts';
-import { sma, ema, rsi, heikinAshi, renko, rangeBars, lineBreak, kagi, pointAndFigure, macd, bollinger, atr, stochastic, obv, vwap, supertrend, donchian, type Bar } from './indicators';
+import { sma, ema, rsi, heikinAshi, renko, rangeBars, lineBreak, kagi, pointAndFigure, macd, bollinger, atr, stochastic, obv, vwap, supertrend, donchian, ichimoku, pivotPoints, type Bar } from './indicators';
 import { DrawLayer, loadDrawings, saveDrawings, type DrawType, type Drawing } from './drawings';
 import { runScript } from './scripting';
 
@@ -22,6 +22,7 @@ interface Panel {
   main: any; mainKind: 'candles' | 'bars' | 'line' | 'area' | 'kagi';
   volume: ISeriesApi<'Histogram'>;
   overlaySeries: Record<string, ISeriesApi<'Line'>[]>;
+  pivotLines: any[];
   paneIds: string[];
   paneSeries: Record<string, any[]>;
   symbol: string; interval: string; bars: Bar[];
@@ -38,6 +39,8 @@ const INDICATORS: { id: string; name: string; kind: 'overlay' | 'pane' }[] = [
   { id: 'vwap', name: 'VWAP', kind: 'overlay' },
   { id: 'supertrend', name: 'Supertrend', kind: 'overlay' },
   { id: 'donchian', name: 'Donchian Channels', kind: 'overlay' },
+  { id: 'ichimoku', name: 'Ichimoku Cloud', kind: 'overlay' },
+  { id: 'pivots', name: 'Pivot Points', kind: 'overlay' },
   { id: 'rsi', name: 'RSI 14', kind: 'pane' },
   { id: 'macd', name: 'MACD', kind: 'pane' },
   { id: 'stoch', name: 'Stochastic', kind: 'pane' },
@@ -83,7 +86,7 @@ function makePanel(symbol: string, interval: string): Panel {
     main: chart.addSeries(CandlestickSeries, { upColor: '#26a69a', downColor: '#ef5350', borderVisible: false, wickUpColor: '#26a69a', wickDownColor: '#ef5350' }),
     mainKind: 'candles',
     volume: chart.addSeries(HistogramSeries, { priceFormat: { type: 'volume' }, priceScaleId: 'vol' }),
-    overlaySeries: {}, paneIds: [], paneSeries: {},
+    overlaySeries: {}, pivotLines: [], paneIds: [], paneSeries: {},
     symbol, interval, bars: [],
     inds: {},
     draw: undefined as unknown as DrawLayer,   // assigned right below (needs p reference)
@@ -233,6 +236,8 @@ function renderOverlays(p: Panel, shown: Bar[]) {
     { pts: dc.lower, color: 'rgba(171,71,188,0.8)' },
   ]);
   setSupertrend(p, shown);
+  setIchimoku(p, shown);
+  setPivots(p, shown);
   // custom OTScript overlay plots
   if (customScript && scriptEnabled && scriptCache(p.bars).overlay) {
     const res = scriptCache(p.bars);
@@ -251,6 +256,47 @@ function renderOverlays(p: Panel, shown: Bar[]) {
 }
 
 // ---------- rendering ----------
+// Ichimoku: 5 lines; senkou A/B shifted into the future, chikou into the past
+function setIchimoku(p: Panel, shown: Bar[]) {
+  const on = !!p.inds['ichimoku'];
+  let arr = p.overlaySeries['ichimoku'];
+  if (on && !arr) {
+    arr = [
+      p.chart.addSeries(LineSeries, { color: '#2962ff', lineWidth: 1 }),   // tenkan
+      p.chart.addSeries(LineSeries, { color: '#ef5350', lineWidth: 1 }),   // kijun
+      p.chart.addSeries(LineSeries, { color: '#26a69a', lineWidth: 1 }),   // senkou A
+      p.chart.addSeries(LineSeries, { color: '#b71c1c', lineWidth: 1 }),   // senkou B
+      p.chart.addSeries(LineSeries, { color: '#26a69a', lineWidth: 1, lineStyle: 2 }), // chikou
+    ];
+    p.overlaySeries['ichimoku'] = arr;
+  }
+  if (!on && arr) { arr.forEach(s => p.chart.removeSeries(s)); delete p.overlaySeries['ichimoku']; return; }
+  if (on && arr) {
+    const sec = INTERVAL_SEC[p.interval] ?? 3600;
+    const r = ichimoku(shown, sec);
+    const d = (pts: { time: number; value: number }[]) => pts.map(pt => ({ time: pt.time as UTCTimestamp, value: pt.value }));
+    arr[0].setData(d(r.tenkan)); arr[1].setData(d(r.kijun));
+    arr[2].setData(d(r.senkouA)); arr[3].setData(d(r.senkouB)); arr[4].setData(d(r.chikou));
+  }
+}
+
+// Pivot Points: classic levels drawn as price lines on the main series
+function setPivots(p: Panel, shown: Bar[]) {
+  const on = !!p.inds['pivots'];
+  if (!on) {
+    p.pivotLines.forEach(l => p.main.removePriceLine(l));
+    p.pivotLines = [];
+    return;
+  }
+  const levels = pivotPoints(shown, p.interval);
+  // rebuild lines each render (levels follow the completed period)
+  p.pivotLines.forEach(l => p.main.removePriceLine(l));
+  p.pivotLines = levels.map(l => p.main.createPriceLine({
+    price: l.value, color: l.color, lineWidth: 1, lineStyle: 2,
+    axisLabelVisible: true, title: l.label,
+  }));
+}
+
 function renderPanel(p: Panel) {
   const full: Bar[] = replayMode ? p.bars.slice(0, Math.min(replayIdx, p.bars.length)) : p.bars;
   let shown: Bar[];
