@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OPEN-TRADEVIEW</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header id="topbar">
+    <span id="logo">OPEN·TRADEVIEW</span>
+    <input id="symbol-input" list="symbols" value="BTCUSDT" spellcheck="false" />
+    <datalist id="symbols"></datalist>
+    <select id="interval">
+      <option value="1m">1m</option>
+      <option value="5m">5m</option>
+      <option value="15m">15m</option>
+      <option value="1h" selected>1h</option>
+      <option value="4h">4h</option>
+      <option value="1d">1D</option>
+      <option value="1w">1W</option>
+    </select>
+    <select id="chart-type">
+      <option value="candles" selected>Candles</option>
+      <option value="bars">Bars</option>
+      <option value="line">Line</option>
+      <option value="area">Area</option>
+      <option value="heikin">Heikin Ashi</option>
+      <option value="renko">Renko</option>
+      <option value="range">Range</option>
+      <option value="linebreak">Line break</option>
+      <option value="kagi">Kagi</option>
+      <option value="pointfigure">Point & Figure</option>
+      <option value="volumecandles">Volume candles</option>
+    </select>
+    <div id="indicator-buttons">
+      <button data-ind="sma">SMA</button>
+      <button data-ind="ema">EMA</button>
+      <button data-ind="rsi">RSI</button>
+    </div>
+    <select id="layout">
+      <option value="1" selected>1 chart</option>
+      <option value="2">2 charts</option>
+      <option value="4">4 charts</option>
+      <option value="6">6 charts</option>
+      <option value="8">8 charts</option>
+      <option value="16">16 charts</option>
+    </select>
+    <div id="ind-wrap">
+      <button id="ind-btn">ƒx Indicators</button>
+      <div id="ind-menu" hidden></div>
+    </div>
+    <div id="draw-tools">
+      <button data-tool="none" class="on" title="Cursor">✛</button>
+      <button data-tool="trend" title="Trend line">╱</button>
+      <button data-tool="hline" title="Horizontal line">─</button>
+      <button data-tool="vline" title="Vertical line">│</button>
+      <button data-tool="rect" title="Rectangle">▭</button>
+      <button data-tool="fib" title="Fib retracement">₹</button>
+      <button data-tool="clear" title="Clear drawings (active panel)">🗑</button>
+    </div>
+    <button id="csv-btn" title="Export active panel data as CSV">⬇ CSV</button>
+    <button id="cal-btn">📅 Cal</button>
+    <button id="screener-btn">📊 Screener</button>
+    <button id="alerts-btn">🔔 Alerts</button>
+    <button id="tester-btn">Strategy Tester</button>
+    <button id="replay-btn">▶ Replay</button>
+    <span id="status"></span>
+  </header>
+  <div id="replay-bar" hidden>
+    <button id="rp-start" title="Jump to start">⏮</button>
+    <button id="rp-back" title="Step back">◀</button>
+    <button id="rp-play" title="Play/Pause">▶</button>
+    <button id="rp-fwd" title="Step forward">▶|</button>
+    <button id="rp-end" title="Jump to end">⏭</button>
+    <select id="rp-speed">
+      <option value="1000">1x</option>
+      <option value="500">2x</option>
+      <option value="200">5x</option>
+      <option value="80">12x</option>
+    </select>
+    <input id="rp-slider" type="range" min="0" max="100" value="100" />
+    <span id="rp-label"></span>
+    <button id="rp-exit">✕ Exit</button>
+  </div>
+  <div id="layout">
+    <aside id="watchlist"></aside>
+
+    <main id="chart-container"></main>
+  </div>
+  <div id="script-modal" hidden>
+    <div id="script-box">
+      <div id="script-head">OTScript editor <button id="script-close">✕</button></div>
+      <textarea id="script-src" spellcheck="false" rows="14"></textarea>
+      <div id="script-err"></div>
+      <button id="script-apply">Apply to chart</button>
+    </div>
+  </div>
+  <div id="tester-modal" hidden>
+    <div id="tester-box">
+      <div id="tester-head">Strategy Tester <button id="tester-close">✕</button></div>
+      <div id="tester-body"></div>
+    </div>
+  </div>
+  <div id="alerts-modal" hidden>
+    <div id="alerts-box">
+      <div id="alerts-head">Price alerts <button id="alerts-close">✕</button></div>
+      <div id="alerts-form">
+        <span id="al-symbol">BTCUSDT</span>
+        <select id="al-dir"><option value="above">crosses above</option><option value="below">crosses below</option></select>
+        <input id="al-level" type="number" step="any" placeholder="price" />
+        <input id="al-webhook" placeholder="webhook URL (optional)" />
+        <button id="al-create">Create</button>
+      </div>
+      <div id="alerts-err"></div>
+      <div id="alerts-list"></div>
+    </div>
+  </div>
+  <div id="screener-modal" hidden>
+    <div id="screener-box">
+      <div id="screener-head">Screener <span class="muted" id="screener-count"></span> <button id="screener-close">✕</button></div>
+      <div id="sc-tabs">
+        <button id="sc-tab-market" class="on">Market</button>
+        <button id="sc-tab-scan">⚡ OTScript scan</button>
+      </div>
+      <div id="sc-market-pane">
+      <div id="screener-filters">
+        <input id="sc-search" placeholder="Search symbol…" />
+        <select id="sc-sort">
+          <option value="quoteVolume">Volume ↓</option>
+          <option value="changePct">Change % ↓</option>
+          <option value="changePctA">Change % ↑</option>
+          <option value="symbol">Symbol A-Z</option>
+        </select>
+        <input id="sc-minvol" type="number" placeholder="Min 24h vol ($M)" style="width:140px" />
+        <label class="muted"><input id="sc-gainers" type="checkbox" /> gainers only</label>
+      </div>
+      <div id="screener-table"></div>
+      </div>
+      <div id="sc-scan-pane" hidden>
+        <p class="al-muted">Runs your script on the top pairs (1h, 500 bars each). If the script has <code>strategy.entry(...)</code> calls you get backtest stats per symbol; otherwise the last <code>plot()</code> value.</p>
+        <textarea id="scan-src" rows="7" spellcheck="false"></textarea>
+        <div id="scan-bar">
+          <select id="scan-interval"><option>1h</option><option>15m</option><option>4h</option><option>1d</option></select>
+          <select id="scan-limit"><option value="25">Top 25</option><option value="50" selected>Top 50</option><option value="100">Top 100</option></select>
+          <button id="scan-run">⚡ Run scan</button>
+          <span id="scan-status" class="al-muted"></span>
+        </div>
+        <div id="scan-results"></div>
+      </div>
+    </div>
+  </div>
+  <div id="cal-modal" hidden>
+    <div id="cal-box">
+      <div id="cal-head">Economic calendar <span class="muted">this week · ForexFactory</span> <button id="cal-close">✕</button></div>
+      <div id="cal-body"></div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
