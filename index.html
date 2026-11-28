@@ -60,6 +60,7 @@
       <button data-tool="clear" title="Clear drawings (active panel)">🗑</button>
     </div>
     <button id="csv-btn" title="Export active panel data as CSV">⬇ CSV</button>
+    <button id="news-btn">📰 News</button>
     <button id="cal-btn">📅 Cal</button>
     <button id="screener-btn">📊 Screener</button>
     <button id="alerts-btn">🔔 Alerts</button>
@@ -154,6 +155,12 @@
     <div id="cal-box">
       <div id="cal-head">Economic calendar <span class="muted">this week · ForexFactory</span> <button id="cal-close">✕</button></div>
       <div id="cal-body"></div>
+    </div>
+  </div>
+  <div id="news-modal" hidden>
+    <div id="news-box">
+      <div id="news-head">News <span class="muted" id="news-sym"></span> <button id="news-close">✕</button></div>
+      <div id="news-body"></div>
     </div>
   </div>
   <script type="module" src="/src/main.ts"></script>

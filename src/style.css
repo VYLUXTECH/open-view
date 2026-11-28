@@ -99,6 +99,19 @@ body { background: #131722; color: #d1d4dc; font-family: -apple-system, 'Segoe U
 #scan-results { overflow-y: auto; max-height: 320px; }
 #csv-btn, #cal-btn { background: #2a2e39; color: #d1d4dc; border: none; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
 #csv-btn:hover, #cal-btn:hover { background: #2962ff; color: #fff; }
+#news-btn { background: #2a2e39; color: #d1d4dc; border: none; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+#news-btn:hover { background: #2962ff; color: #fff; }
+#news-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 200; }
+#news-modal[hidden] { display: none; }
+#news-box { background: #1e222d; border: 1px solid #2a2e39; border-radius: 8px; padding: 14px; width: 640px; max-width: 94vw; max-height: 80vh; display: flex; flex-direction: column; }
+#news-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 600; }
+#news-head .muted { font-weight: 400; font-size: 12px; color: #2962ff; }
+#news-head button { background: #2a2e39; color: #d1d4dc; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+#news-body { overflow-y: auto; }
+.news-row { display: flex; gap: 10px; padding: 8px 6px; border-bottom: 1px solid #1e222d; text-decoration: none; color: #d1d4dc; font-size: 13px; }
+.news-row:hover { background: #2a2e39; }
+.news-ago { color: #787b86; width: 36px; flex: none; font-size: 12px; }
+.news-title { line-height: 1.35; }
 #cal-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 200; }
 #cal-modal[hidden] { display: none; }
 #cal-box { background: #1e222d; border: 1px solid #2a2e39; border-radius: 8px; padding: 14px; width: 640px; max-width: 94vw; max-height: 85vh; display: flex; flex-direction: column; }

@@ -26,6 +26,47 @@ app.get('/api/prices', async () => {
   return out;
 });
 
+// ---- news feed: Yahoo Finance RSS (stocks) / Google News RSS (crypto & fallback) ----
+function parseRss(xml, max = 25) {
+  const items = [];
+  const blocks = xml.split('<item>').slice(1, max + 1);
+  for (const b of blocks) {
+    const pick = (tag) => {
+      const m = b.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`));
+      if (!m) return '';
+      return m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, '').trim();
+    };
+    const title = pick('title');
+    const link = (b.match(/<link[^>]*>([\s\S]*?)<\/link>/) || [])[1] || '';
+    const date = pick('pubDate');
+    if (title) items.push({ title, link: link.trim(), date });
+  }
+  return items;
+}
+
+const newsCache = new Map(); // symbol -> {ts, items}
+app.get('/api/news', async (req, reply) => {
+  const symbol = String((req.query || {}).symbol || "").toUpperCase();
+  if (!symbol) return reply.code(400).send({ error: 'symbol required' });
+  const c = newsCache.get(symbol);
+  if (c && Date.now() - c.ts < 300000) return c.items;
+  const isCrypto = /(USDT|USDC|FDUSD|TUSD)$/.test(symbol);
+  const base = isCrypto ? symbol.replace(/(USDT|USDC|FDUSD|TUSD)$/, '') : symbol.replace(/=X$/, '');
+  const NAMES = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', XRP: 'ripple', BNB: 'binance coin', DOGE: 'dogecoin', ADA: 'cardano' };
+  const url = isCrypto
+    ? `https://news.google.com/rss/search?q=${encodeURIComponent(NAMES[base] || base)}+crypto&hl=en-US&gl=US&ceid=US:en`
+    : `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(symbol)}&region=US&lang=en-US`;
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (OPEN-VIEW)' } });
+    if (!r.ok) return reply.code(502).send({ error: `feed ${r.status}` });
+    const items = parseRss(await r.text());
+    newsCache.set(symbol, { ts: Date.now(), items });
+    return items;
+  } catch (e) {
+    return reply.code(502).send({ error: e.message });
+  }
+});
+
 // ---- economic calendar: ForexFactory weekly JSON, cached 1h ----
 let calCache = null; // {ts, events}
 app.get('/api/calendar', async () => {

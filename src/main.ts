@@ -475,6 +475,38 @@ document.getElementById('script-close')!.addEventListener('click', () => {
   (document.getElementById('script-modal') as HTMLElement).hidden = true;
 });
 
+// ---------- news ----------
+const newsModal = document.getElementById('news-modal') as HTMLElement;
+document.getElementById('news-btn')!.addEventListener('click', () => {
+  newsModal.hidden = !newsModal.hidden;
+  if (!newsModal.hidden) refreshNews();
+});
+document.getElementById('news-close')!.addEventListener('click', () => { newsModal.hidden = true; });
+
+async function refreshNews() {
+  const p = panels[activeIdx];
+  const body = document.getElementById('news-body')!;
+  (document.getElementById('news-sym') as HTMLElement).textContent = p?.symbol ?? '';
+  if (!p) { body.innerHTML = '<p class="al-muted">No chart.</p>'; return; }
+  body.innerHTML = '<p class="al-muted">Loading…</p>';
+  try {
+    const items = await fetch(`/api/news?symbol=${encodeURIComponent(p.symbol)}`).then(r => r.json());
+    if (!Array.isArray(items) || !items.length) { body.innerHTML = '<p class="al-muted">No news found.</p>'; return; }
+    body.innerHTML = items.map((n: any) => {
+      let ago = '';
+      const t = Date.parse(n.date);
+      if (!Number.isNaN(t)) {
+        const m = Math.round((Date.now() - t) / 60000);
+        ago = m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`;
+      }
+      return `<a class="news-row" href="${n.link}" target="_blank" rel="noopener">
+        <span class="news-ago">${ago}</span><span class="news-title">${n.title}</span></a>`;
+    }).join('');
+  } catch {
+    body.innerHTML = '<p class="al-muted">News unavailable (server not running).</p>';
+  }
+}
+
 // ---------- CSV export & economic calendar ----------
 document.getElementById('csv-btn')!.addEventListener('click', () => {
   const p = panels[activeIdx];
