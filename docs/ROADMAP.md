@@ -79,6 +79,8 @@ tier-gated TV feature, free.
       panel's bars (ISO time, OHLCV) named symbol_interval.csv
 - [x] Economic calendar — ForexFactory weekly feed via /api/calendar (1h cache),
       day-grouped modal with impact badges (High/Med/Low), forecast/previous values
+- [x] News feed per symbol — 📰 modal: Yahoo Finance RSS for stocks, Google News RSS
+      for crypto (base-asset mapping), 5min server cache, time-ago + source links
 
 ## 8. Social / AI (Phase 4)
 - [ ] Trade ideas publishing (text + chart snapshots)
