@@ -140,6 +140,13 @@ body { background: #131722; color: #d1d4dc; font-family: -apple-system, 'Segoe U
 #watchlist { width: 180px; background: #1e222d; border-right: 1px solid #2a2e39; padding: 6px; overflow-y: auto; }
 .wl-row { padding: 8px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; }
 .wl-row:hover { background: #2a2e39; }
+.wl-row { display: flex; align-items: center; justify-content: space-between; }
+.wl-del { opacity: 0; background: none; border: none; color: #787b86; cursor: pointer; font-size: 11px; padding: 0 2px; }
+.wl-row:hover .wl-del { opacity: 1; }
+.wl-del:hover { color: #ef5350; }
+.wl-add { display: flex; gap: 4px; padding: 6px 4px; }
+.wl-add input { flex: 1; min-width: 0; background: #131722; color: #d1d4dc; border: 1px solid #2a2e39; border-radius: 4px; padding: 5px 8px; font-size: 12px; }
+.wl-add button { background: #2962ff; color: #fff; border: none; border-radius: 4px; padding: 0 9px; cursor: pointer; }
 #chart-container { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 2px; }
 .panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; border: 1px solid #2a2e39; border-radius: 3px; overflow: hidden; }
 .panel.active { border-color: #2962ff; }

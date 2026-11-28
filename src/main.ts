@@ -998,18 +998,45 @@ intervalSel.addEventListener('change', () => {
 });
 layoutSel.addEventListener('change', () => applyLayout(Number(layoutSel.value)));
 
-// ---------- watchlist & boot ----------
-const dl = document.getElementById('symbols')!;
-WATCHLIST.forEach(s => {
-  const opt = document.createElement('option'); opt.value = s; dl.appendChild(opt);
-  const row = document.createElement('div');
-  row.className = 'wl-row'; row.textContent = s;
-  row.addEventListener('click', () => {
-    const p = panels[activeIdx]; if (!p) return;
-    p.symbol = s; symbolInput.value = s; loadPanel(p);
-  });
-  watchlistAppend(row);
-});
-function watchlistAppend(el: HTMLElement) { document.getElementById('watchlist')!.appendChild(el); }
+// ---------- watchlist (editable, persisted in localStorage) ----------
+let watchlist: string[];
+try { watchlist = JSON.parse(localStorage.getItem('otv-watchlist') || '[]'); } catch { watchlist = []; }
+if (!Array.isArray(watchlist) || !watchlist.length) watchlist = [...WATCHLIST];
+const saveWatchlist = () => localStorage.setItem('otv-watchlist', JSON.stringify(watchlist));
+
+function renderWatchlist() {
+  const wl = document.getElementById('watchlist')!;
+  const dl = document.getElementById('symbols')!;
+  wl.innerHTML = '';
+  dl.innerHTML = '';
+  for (const s of watchlist) {
+    const opt = document.createElement('option'); opt.value = s; dl.appendChild(opt);
+    const row = document.createElement('div');
+    row.className = 'wl-row';
+    row.innerHTML = `<span>${s}</span><button class="wl-del" title="Remove">✕</button>`;
+    row.addEventListener('click', () => {
+      const p = panels[activeIdx]; if (!p) return;
+      p.symbol = s; symbolInput.value = s; loadPanel(p);
+    });
+    row.querySelector('.wl-del')!.addEventListener('click', (e) => {
+      e.stopPropagation();
+      watchlist = watchlist.filter(x => x !== s);
+      saveWatchlist(); renderWatchlist();
+    });
+    wl.appendChild(row);
+  }
+  const add = document.createElement('div');
+  add.className = 'wl-add';
+  add.innerHTML = `<input id="wl-input" placeholder="Add symbol…" spellcheck="false"/><button id="wl-add-btn">+</button>`;
+  const commit = () => {
+    const inp = add.querySelector('input') as HTMLInputElement;
+    const sym = inp.value.toUpperCase().trim();
+    if (sym && !watchlist.includes(sym)) { watchlist.push(sym); saveWatchlist(); renderWatchlist(); }
+  };
+  add.querySelector('#wl-add-btn')!.addEventListener('click', commit);
+  add.querySelector('input')!.addEventListener('keydown', e => { if ((e as KeyboardEvent).key === 'Enter') commit(); });
+  wl.appendChild(add);
+}
+renderWatchlist();
 
 applyLayout(1);

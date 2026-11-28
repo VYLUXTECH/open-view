@@ -75,7 +75,9 @@ tier-gated TV feature, free.
       forex/indices via /api/yahoo proxy, 1m→1w incl. UTC-aligned 4h aggregation),
       auto-routed by symbol suffix
 - [ ] More providers: Alpha Vantage, Polygon, broker feeds
-- [ ] Watchlist sync across devices (needs accounts)
+- [x] Editable watchlist — add/remove symbols, persisted locally (no accounts by design:
+      open-source, data stays on your machine)
+- [ ] Optional watchlist sync across devices (file export/import or self-hosted, if wanted)
 - [x] Export chart data CSV (TV paywalls this) — ⬇ CSV button exports the active
       panel's bars (ISO time, OHLCV) named symbol_interval.csv
 - [x] Economic calendar — ForexFactory weekly feed via /api/calendar (1h cache),
